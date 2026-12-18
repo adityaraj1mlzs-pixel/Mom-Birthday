@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday Maa — Archana Kumari</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg-deep: #140f08;
+            --bg-warm: #23180b;
+            --gold-100: #fff4c8;
+            --gold-300: #ffd452;
+            --gold-500: #e5a000;
+            --gold-700: #9f6300;
+            --marigold: #ff9d1c;
+            --rose: #ff6b81;
+            --cream: #fffaf0;
+            --glass: rgba(255, 248, 225, 0.08);
+            --glass-border: rgba(255, 212, 82, 0.28);
+            --text-main: #fff8e7;
+            --text-muted: rgba(255, 243, 210, 0.78);
+            --shadow-lg: 0 30px 90px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at 18% 12%, rgba(255, 184, 0, 0.22), transparent 42%),
+                radial-gradient(circle at 82% 18%, rgba(255, 107, 129, 0.16), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(229, 160, 0, 0.18), transparent 48%),
+                linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-warm) 55%, #120d07 100%);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Fullscreen ambient + celebration canvases */
+        canvas#bgCanvas,
+        canvas#fxCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+        }
+
+        canvas#bgCanvas {
+            z-index: 0;
+        }
+
+        canvas#fxCanvas {
+            z-index: 40;
+        }
+
+        /* Floating interactive balloon layer */
+        #balloonLayer {
+            position: fixed;
+            inset: 0;
+            z-index: 25;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .balloon {
+            position: absolute;
+            bottom: -160px;
+            width: 68px;
+            height: 84px;
+            border-radius: 50% 50% 46% 46%;
+            pointer-events: auto;
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            box-shadow:
+                inset -10px -14px 20px rgba(0, 0, 0, 0.18),
+                inset 10px 10px 18px rgba(255, 255, 255, 0.35),
+                0 14px 28px rgba(0, 0, 0, 0.28);
+            animation: floatUp linear forwards, sway ease-in-out infinite;
+            transition: transform 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .balloon::before {
+            content: "";
+            position: absolute;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-bottom: 8px solid rgba(255, 255, 255, 0.4);
+            filter: brightness(0.75);
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            width: 1.5px;
+            height: 58px;
+            background: linear-gradient(to bottom, rgba(255, 240, 200, 0.7), transparent);
+            transform: translateX(-50%);
+        }
+
+        .balloon:hover {
+            transform: scale(1.1);
+        }
+
+        .balloon-shine {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            width: 14px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.42);
+            transform: rotate(22deg);
+        }
+
+        .pop-ring {
+            position: fixed;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 3px solid var(--gold-300);
+            pointer-events: none;
+            z-index: 41;
+            transform: translate(-50%, -50%);
+            animation: ringExpand 0.55s ease-out forwards;
+        }
+
+        .pop-word {
+            position: fixed;
+            pointer-events: none;
+            z-index: 42;
+            font-family: "Cormorant Garamond", serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--gold-100);
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
+            transform: translate(-50%, -50%);
+            animation: popWordUp 1.35s ease-out forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(0) translateX(0);
+            }
+
+            to {
+                transform: translateY(calc(-100vh - 280px)) translateX(var(--drift, 30px));
+            }
+        }
+
+        @keyframes sway {
+
+            0%,
+            100% {
+                margin-left: -14px;
+            }
+
+            50% {
+                margin-left: 14px;
+            }
+        }
+
+        @keyframes ringExpand {
+            0% {
+                width: 12px;
+                height: 12px;
+                opacity: 1;
+            }
+
+            100% {
+                width: 120px;
+                height: 120px;
+                opacity: 0;
+                border-width: 1px;
+            }
+        }
+
+        @keyframes popWordUp {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -30%) scale(0.7);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -60%) scale(1.08);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -140%) scale(1);
+            }
+        }
+
+        /* Main Layout */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px 80px;
+        }
+
+        /* Top bar */
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 20px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            margin-bottom: 34px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.04em;
+            color: var(--gold-100);
+        }
+
+        .brand-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--gold-300);
+            box-shadow: 0 0 14px var(--gold-300);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.35);
+                opacity: 0.7;
+            }
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 212, 82, 0.12);
+            border: 1px solid rgba(255, 212, 82, 0.3);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gold-100);
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            padding: 11px 20px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gold-300), var(--marigold));
+            color: #201404;
+            box-shadow: 0 10px 26px rgba(255, 179, 0, 0.32);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 32px rgba(255, 179, 0, 0.45);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 248, 225, 0.08);
+            color: var(--gold-100);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 248, 225, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Hero */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 36px;
+            align-items: center;
+            padding: 36px;
+            border-radius: 32px;
+            background: linear-gradient(145deg, rgba(255, 248, 225, 0.09), rgba(255, 212, 82, 0.04));
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(16px);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 32px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--gold-300);
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: clamp(44px, 6vw, 72px);
+            line-height: 0.98;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fffaf0 0%, #ffd452 55%, #ff9d1c 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+        }
+
+        .subtitle {
+            font-size: 17px;
+            color: var(--text-muted);
+            max-width: 52ch;
+            margin-bottom: 24px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .hint-text {
+            font-size: 13px;
+            color: rgba(255, 238, 195, 0.68);
+        }
+
+        /* Portrait frame with subtle 3D tilt */
+        .portrait-stage {
+            perspective: 1000px;
+            display: grid;
+            place-items: center;
+        }
+
+        .portrait-card {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            border-radius: 26px;
+            padding: 12px;
+            background: linear-gradient(145deg, rgba(255, 212, 82, 0.55), rgba(255, 157, 28, 0.2), rgba(255, 255, 255, 0.18));
+            box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+            transform-style: preserve-3d;
+            transition: transform 0.2s ease-out;
+        }
+
+        .portrait-inner {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            background: #2b1e0e;
+        }
+
+        .portrait-inner img {
+            width: 100%;
+            height: 460px;
+            object-fit: cover;
+            object-position: top center;
+            display: block;
+        }
+
+        .portrait-caption {
+            position: absolute;
+            inset: auto 0 0 0;
+            padding: 36px 20px 16px;
+            background: linear-gradient(to top, rgba(16, 11, 5, 0.92), transparent);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .portrait-caption strong {
+            font-family: "Cormorant Garamond", serif;
+            font-size: 26px;
+            color: var(--gold-100);
+            line-height: 1;
+        }
+
+        .portrait-caption span {
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--gold-300);
+        }
+
+        /* Section styling */
+        .section {
+            margin-bottom: 32px;
+            padding: 30px;
+            border-radius: 28px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            font-family: "Cormorant Garamond", serif;
+            font-size: 36px;
+            color: var(--gold-100);
+            line-height: 1.1;
+        }
+
+        .section p.lead {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        /* Interactive Love Letter */
+        .letter-box {
+            padding: 28px;
+            border-radius: 20px;
+            background: rgba(16, 11, 5, 0.52);
+            border: 1px solid rgba(255, 212, 82, 0.24);
+            font-family: "Cormorant Garamond", Georgia, serif;
+            font-size: clamp(21px, 2.6vw, 27px);
+            line-height: 1.65;
+            color: var(--gold-100);
+            min-height: 210px;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background: var(--gold-300);
+            margin-left: 4px;
+            vertical-align: -2px;
+            animation: blink 0.9s infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            49% {
+                opacity: 1;
+            }
+
+            50%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        /* Interactive Cake & Wish */
+        .cake-panel {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .cake-wrap {
+            display: grid;
+            place-items: center;
+            padding: 20px 0 8px;
+        }
+
+        .cake {
+            position: relative;
+            width: 200px;
+            height: 165px;
+        }
+
+        .cake-plate {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 224px;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #b9975b, #fff0c2, #b9975b);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .tier-bottom {
+            position: absolute;
+            bottom: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 186px;
+            height: 62px;
+            border-radius: 14px 14px 10px 10px;
+            background: linear-gradient(180deg, #ffe08a 0%, #d49400 100%);
+            box-shadow: inset 0 -10px 18px rgba(0, 0, 0, 0.16);
+        }
+
+        .tier-top {
+            position: absolute;
+            bottom: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 136px;
+            height: 52px;
+            border-radius: 14px 14px 8px 8px;
+            background: linear-gradient(180deg, #fff5d6 0%, #ffcf56 100%);
+            box-shadow: inset 0 -8px 14px rgba(0, 0, 0, 0.12);
+        }
+
+        .candles {
+            position: absolute;
+            bottom: 122px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+        }
+
+        .candle {
+            position: relative;
+            width: 10px;
+            height: 36px;
+            border-radius: 4px;
+            background: repeating-linear-gradient(45deg,
+                    #fff5d6,
+                    #fff5d6 5px,
+                    #ff8c42 5px,
+                    #ff8c42 10px);
+            cursor: pointer;
+        }
+
+        .flame {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 14px;
+            height: 22px;
+            border-radius: 50% 50% 38% 38%;
+            background: radial-gradient(circle at 50% 70%, #ffffff 0%, #ffe066 45%, #ff7b00 100%);
+            box-shadow: 0 0 18px rgba(255, 190, 0, 0.9);
+            animation: flicker 0.18s infinite alternate;
+            transform-origin: bottom center;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .flame.out {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.1);
+            animation: none;
+        }
+
+        @keyframes flicker {
+            from {
+                transform: translateX(-50%) rotate(-3deg) scale(1);
+            }
+
+            to {
+                transform: translateX(-50%) rotate(3deg) scale(1.08);
+            }
+        }
+
+        /* Cards grid for wishes */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .reason-card {
+            padding: 20px;
+            border-radius: 18px;
+            background: rgba(20, 14, 7, 0.56);
+            border: 1px solid rgba(255, 212, 82, 0.2);
+            transition: transform 0.22s ease, border-color 0.22s ease;
+            cursor: pointer;
+        }
+
+        .reason-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 212, 82, 0.65);
+        }
+
+        .reason-card .num {
+            font-family: "Cormorant Garamond", serif;
+            font-size: 28px;
+            color: var(--gold-300);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .reason-card h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+            color: var(--gold-100);
+        }
+
+        .reason-card p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Footer signature */
+        footer {
+            text-align: center;
+            padding: 36px 20px 18px;
+            border-top: 1px solid rgba(255, 212, 82, 0.2);
+        }
+
+        .signature-badge {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 18px 34px;
+            border-radius: 22px;
+            background: linear-gradient(145deg, rgba(255, 212, 82, 0.14), rgba(255, 157, 28, 0.06));
+            border: 1px solid rgba(255, 212, 82, 0.35);
+        }
+
+        .signature-badge small {
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .signature-badge strong {
+            font-family: "Cormorant Garamond", serif;
+            font-size: 32px;
+            color: var(--gold-300);
+            letter-spacing: 0.02em;
+        }
+
+        @media (max-width: 860px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding: 24px;
+            }
+
+            .cake-panel {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .portrait-inner img {
+                height: 380px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="bgCanvas"></canvas>
+    <canvas id="fxCanvas"></canvas>
+    <div id="balloonLayer" aria-hidden="true"></div>
+
+    <main class="wrapper">
+        <!-- Top bar -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-dot"></span>
+                <span>Celebrating Archana Kumari</span>
+            </div>
+            <div class="stats-bar">
+                <span class="pill" id="popCounter">Balloons Popped: 0</span>
+                <button class="btn btn-ghost" id="soundToggle" type="button">Sound: On</button>
+                <button class="btn btn-primary" id="burstBtn" type="button">Launch Fireworks</button>
+            </div>
+        </header>
+
+        <!-- Hero -->
+        <section class="hero">
+            <div>
+                <span class="eyebrow">A Birthday Tribute From Your Son</span>
+                <h1>Happy Birthday,<br />Archana Kumari</h1>
+                <p class="subtitle">
+                    Every smile in our home begins with you. Today is a small celebration of your warmth,
+                    your strength, and the endless love you give without ever asking for anything in return.
+                </p>
+                <div class="hero-actions">
+                    <button class="btn btn-primary" id="releaseBalloonsBtn" type="button">
+                        Release More Balloons
+                    </button>
+                    <a class="btn btn-ghost" href="#letterSection">Read My Letter</a>
+                </div>
+                <p class="hint-text">Tip: Click or tap any floating balloon to pop it with confetti and a blessing.</p>
+            </div>
+
+            <div class="portrait-stage">
+                <div class="portrait-card" id="tiltCard">
+                    <div class="portrait-inner">
+                        <img src="WhatsApp Image 2026-12-18 at 7.47.46 AM.jpeg" alt="Archana Kumari" />
+                        <div class="portrait-caption">
+                            <div>
+                                <span>Dearest Maa</span><br />
+                                <strong>Archana Kumari</strong>
+                            </div>
+                            <span>Forever Loved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Typewriter Letter -->
+        <section class="section" id="letterSection">
+            <div class="section-head">
+                <div>
+                    <h2>A Letter For You, Maa</h2>
+                    <p class="lead">Words can never repay what you do, but here is a piece of my heart.</p>
+                </div>
+                <button class="btn btn-ghost" id="replayLetterBtn" type="button">Replay Letter</button>
+            </div>
+            <div class="letter-box" aria-live="polite">
+                <span id="typedLetter"></span><span class="cursor"></span>
+            </div>
+        </section>
+
+        <!-- Interactive Cake -->
+        <section class="section">
+            <div class="cake-panel">
+                <div class="cake-wrap">
+                    <div class="cake" id="cake">
+                        <div class="candles">
+                            <div class="candle" title="Click to blow out">
+                                <div class="flame"></div>
+                            </div>
+                            <div class="candle" title="Click to blow out">
+                                <div class="flame"></div>
+                            </div>
+                            <div class="candle" title="Click to blow out">
+                                <div class="flame"></div>
+                            </div>
+                        </div>
+                        <div class="tier-top"></div>
+                        <div class="tier-bottom"></div>
+                        <div class="cake-plate"></div>
+                    </div>
+                </div>
+                <div>
+                    <h2>Make a Birthday Wish</h2>
+                    <p class="lead" style="margin: 8px 0 18px;" id="wishStatus">
+                        Tap each candle flame (or press the button below) to blow out the candles and trigger a
+                        celebration.
